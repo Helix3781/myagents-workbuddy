@@ -347,6 +347,9 @@ fn update_outcome(cli: SystemCli, before: &Version, after: &Version, stdout: &st
             "You are already on the latest version." | "✓ You are already on the latest version."
         ),
         SystemCli::Codex => false,
+        // WorkBuddy shim reports a codex-cli version string, never an
+        // "up to date" line — same handling as Codex.
+        SystemCli::Workbuddy => false,
     });
     if latest {
         UpdateResult::Latest
@@ -375,6 +378,8 @@ fn check_installation(
         SystemCli::Antigravity => Err(TerminalReason::AntigravityLauncher),
         SystemCli::Codex if npm_owns_codex(executable, path, cwd) => Ok(()),
         SystemCli::Codex => Err(TerminalReason::CodexNpmTarget),
+        // WorkBuddy's shim is owned by workbuddy-cli, not npm — never auto-update it.
+        SystemCli::Workbuddy => Err(TerminalReason::CodexNpmTarget),
     }
 }
 
