@@ -2,7 +2,8 @@ name: Build MyAgents + WorkBuddy runtime (Windows)
 
 # Cloud build of the WorkBuddy-runtime fork. Produces a Windows installer
 # that exposes "WorkBuddy CLI" as a first-class runtime alongside Codex and
-# Claude Code. Triggered manually or on main pushes.
+# Claude Code. Mirrors the prepare sequence of build_windows.ps1, but without
+# its interactive Read-Host prompts so it can run unattended in Actions.
 on:
   workflow_dispatch:
   push:
@@ -42,23 +43,44 @@ jobs:
       - name: Install npm dependencies
         shell: pwsh
         env:
-          # xlsx is published from a CDN tarball; npm 11+ blocks remote deps
-          # unless explicitly allowed.
           NPM_CONFIG_ALLOW_REMOTE: all
         run: |
           npm ci --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Prepare CLIProxy component
+      - name: Prepare bundled resources
         shell: pwsh
         run: |
-          node scripts/prepare-cliproxy.mjs win32-x64
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          function Step($name, [scriptblock]$body) {
+            Write-Host "=== $name ==="
+            & $body
+            if ($LASTEXITCODE -ne 0) { throw "$name failed with exit code $LASTEXITCODE" }
+          }
 
-      - name: Build Tauri app (includes web/server bundles + DSH runtime)
+          # VC++ runtime DLLs required by the Windows bundle config.
+          $resDir = 'src-tauri\resources'
+          New-Item -ItemType Directory -Force -Path $resDir | Out-Null
+          foreach ($dll in @('vcruntime140.dll', 'vcruntime140_1.dll')) {
+            $src = Join-Path $env:SystemRoot "System32\$dll"
+            if (Test-Path $src) { Copy-Item $src (Join-Path $resDir $dll) -Force }
+          }
+
+          Step 'Bundled Node.js runtime' { & powershell -ExecutionPolicy Bypass -File scripts\download_nodejs.ps1 }
+          Step 'Claude SDK native binary' { & powershell -ExecutionPolicy Bypass -File scripts\ensure_claude_sdk_package.ps1 -Arch x64 -Stage }
+          Step 'DSH runtime' { node scripts\integrated-runtimes\prepare-dsh-runtime.mjs --source release --target win32-x64 }
+          Step 'CLIProxy component' { node scripts\prepare-cliproxy.mjs win32-x64 }
+          Step 'Web + server + CLI assets' { npm run build:assets }
+          Step 'tsx runtime' { npm run build:tsx-runtime -- win32 x64 }
+          Step 'sharp runtime' { npm run build:sharp-runtime -- win32 x64 }
+          Step 'Cuse bundle' { node scripts\prepare-cuse-bundle.mjs x86_64-pc-windows-msvc }
+          Step 'Native inference resources' { node scripts\prepare-native-inference.mjs x86_64-pc-windows-msvc }
+
+      - name: Build Tauri app (Release)
         shell: pwsh
         run: |
-          npm run tauri:build
+          $assetsConfig = Join-Path ([System.IO.Path]::GetTempPath()) "myagents-assets-$PID.json"
+          Set-Content -Path $assetsConfig -Value '{"build":{"beforeBuildCommand":null}}' -Encoding utf8
+          npm run tauri:build:prepared -- --target x86_64-pc-windows-msvc --config src-tauri/tauri.windows.conf.json --config $assetsConfig
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload installer artifacts
