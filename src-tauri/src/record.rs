@@ -6048,6 +6048,9 @@ mod tests {
             })
             .await
             .unwrap();
+        // Newest-first sorting falls back to UUID order when timestamps tie;
+        // give the two records distinct millisecond timestamps.
+        tokio::time::sleep(std::time::Duration::from_millis(5)).await;
         let second = store
             .create_text(TextRecordCreateInput {
                 content: "Second".to_string(),
