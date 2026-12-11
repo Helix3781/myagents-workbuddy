@@ -94,7 +94,9 @@ jobs:
         shell: pwsh
         run: |
           $assetsConfig = Join-Path ([System.IO.Path]::GetTempPath()) "myagents-assets-$PID.json"
-          Set-Content -Path $assetsConfig -Value '{"build":{"beforeBuildCommand":null}}' -Encoding utf8
+          # Personal fork: no updater signing key in Actions. Disable updater
+          # artifacts so Tauri does not demand TAURI_SIGNING_PRIVATE_KEY.
+          Set-Content -Path $assetsConfig -Value '{"build":{"beforeBuildCommand":null},"bundle":{"createUpdaterArtifacts":false}}' -Encoding utf8
           npm run tauri:build:prepared -- --target x86_64-pc-windows-msvc --config src-tauri/tauri.windows.conf.json --config $assetsConfig
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
