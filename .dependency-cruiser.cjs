@@ -29,7 +29,9 @@ module.exports = {
     tier2Rule('admin', '^src/server/admin-api\\.ts$'),
     tier2Rule('bridge', '^src/server/openai-bridge/(?:index|handler)\\.ts$', '^src/server/openai-bridge/'),
     tier2Rule('zip', '(^|/)node_modules/adm-zip/'),
-    tier2Rule('runtime', '^src/server/runtimes/(?:claude-code|codex|antigravity)\\.ts$'),
+    // WorkbuddyRuntime extends CodexRuntime by design; factory.ts loads it
+    // via dynamic import(), so the static edge is already cold-start-safe.
+    tier2Rule('runtime', '^src/server/runtimes/(?:claude-code|codex|antigravity)\\.ts$', '^src/server/runtimes/workbuddy\\.ts$'),
     tier2Rule('dsh', '^src/server/integrated-runtimes/dsh/(?:adapter|runtime|process-host)\\.ts$', '^src/server/integrated-runtimes/dsh/'),
     {
       name: 'no-circular',
