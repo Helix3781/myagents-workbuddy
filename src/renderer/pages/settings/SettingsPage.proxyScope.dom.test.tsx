@@ -244,7 +244,7 @@ describe('proxy scope remains user configuration', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /antigravity-sub/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(settingsMocks.patchProxySettings).toHaveBeenCalledWith({ scope: {
-      mode: 'custom', generalRequests: true, providerIds: ['vision-provider', 'codex-sub'], runtimeIds: ['claude-code', 'codex', 'antigravity'],
+      mode: 'custom', generalRequests: true, providerIds: ['vision-provider', 'codex-sub'], runtimeIds: ['claude-code', 'codex', 'antigravity', 'workbuddy'],
     } }, ['vision-provider', 'codex-sub', 'antigravity-sub']);
   });
 
