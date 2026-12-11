@@ -134,6 +134,7 @@ async fn runtime_model_catalog_target_handler(
     let binary = match query.runtime.as_str() {
         "codex" => "codex",
         "antigravity" => "agy",
+        "workbuddy" => "workbuddy",
         _ => {
             return no_store_json(
                 serde_json::json!({ "ok": false, "error": "Runtime does not have a system CLI catalog" }),

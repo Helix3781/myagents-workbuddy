@@ -20,16 +20,18 @@ pub(crate) enum SystemCli {
     ClaudeCode,
     Antigravity,
     Codex,
+    Workbuddy,
 }
 
 impl SystemCli {
-    const ALL: [Self; 3] = [Self::ClaudeCode, Self::Antigravity, Self::Codex];
+    const ALL: [Self; 4] = [Self::ClaudeCode, Self::Antigravity, Self::Codex, Self::Workbuddy];
 
     fn runtime(self) -> &'static str {
         match self {
             Self::ClaudeCode => "claude-code",
             Self::Antigravity => "antigravity",
             Self::Codex => "codex",
+            Self::Workbuddy => "workbuddy",
         }
     }
 
@@ -38,6 +40,7 @@ impl SystemCli {
             Self::ClaudeCode => "claude",
             Self::Antigravity => "agy",
             Self::Codex => "codex",
+            Self::Workbuddy => "workbuddy",
         }
     }
 

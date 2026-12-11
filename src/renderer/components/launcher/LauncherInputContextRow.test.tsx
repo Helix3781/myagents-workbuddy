@@ -54,6 +54,7 @@ describe('LauncherInputContextRow', () => {
           antigravity: { installed: false },
           'claude-code': { installed: false },
           codex: { installed: false },
+          workbuddy: { installed: false },
         }}
         onRuntimeChange={vi.fn()}
       />,

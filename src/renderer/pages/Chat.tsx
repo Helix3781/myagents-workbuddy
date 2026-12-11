@@ -1788,6 +1788,7 @@ export default function Chat({
       antigravity: { installed: false },
       'claude-code': { installed: false },
       codex: { installed: false },
+      workbuddy: { installed: false },
     },
   );
   const menuRuntimeIdentity = sessionId

@@ -9,6 +9,7 @@ import {
   isCanonicalManagedCodexRuntimeVersion,
 } from '../../shared/config-types';
 import type { RuntimeEnvPolicy, RuntimeSource } from '../../shared/types/runtime';
+import type { ExternalRuntimeId } from '../../shared/integrated-runtimes/identity';
 import { INTERNAL_CLI_TOKEN_ENV } from '../../shared/externalCliCapabilities';
 import { ensureDirSync } from '../utils/fs-utils';
 import { ensureShellPath, getShellEnv } from '../utils/shell';
@@ -352,6 +353,8 @@ export async function resolveCodexCommandContext(args: {
   source?: RuntimeSource;
   envPolicy?: RuntimeEnvPolicy;
   catalogTarget?: SystemCliCatalogTarget;
+  /** Binary to resolve on PATH. Defaults to codex; workbuddy overrides it. */
+  binaryName?: string;
 } = {}): Promise<CodexCommandContext> {
   await ensureShellPath();
   const source = args.source ?? 'system-cli';
@@ -368,10 +371,11 @@ export async function resolveCodexCommandContext(args: {
     };
   }
 
-  const env = augmentedProcessEnv('codex', args.envPolicy, args.catalogTarget?.searchPath);
+  const binary = args.binaryName ?? 'codex';
+  const env = augmentedProcessEnv(binary as ExternalRuntimeId, args.envPolicy, args.catalogTarget?.searchPath);
   return {
     source: 'system-cli',
-    commandPath: args.catalogTarget?.executable ?? resolveCommand('codex', env),
+    commandPath: args.catalogTarget?.executable ?? resolveCommand(binary, env),
     env,
   };
 }

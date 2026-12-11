@@ -35,12 +35,14 @@ const RUNTIME_OPTIONS: { type: RuntimeOption; group: 'integrated' | 'external' }
   { type: 'claude-code', group: 'external' },
   { type: 'antigravity', group: 'external' },
   { type: 'codex', group: 'external' },
+  { type: 'workbuddy', group: 'external' },
 ];
 
 const CLI_INSTALL_GUIDES: Record<SystemCli, string> = {
   'claude-code': 'https://code.claude.com/docs/en/setup#install-claude-code',
   antigravity: 'https://antigravity.google/docs/getting-started?tab=cli',
   codex: 'https://learn.chatgpt.com/docs/codex/cli',
+  workbuddy: 'https://github.com/Helix3781/workbuddy-cli',
 };
 
 function RuntimeGroupHeading({ group, showsCliUpdates }: { group: 'integrated' | 'external'; showsCliUpdates: boolean }) {
@@ -218,7 +220,7 @@ export default memo(function RuntimeSelector({
           const available = !reason && (ready || allowUnavailable);
           const selected = isNewChat ? undefined : !follow?.selected && type === value;
           const name = RUNTIME_PRESENTATION[type].name;
-          const cli = type === 'claude-code' || type === 'antigravity' || type === 'codex' ? type : undefined;
+          const cli = type === 'claude-code' || type === 'antigravity' || type === 'codex' || type === 'workbuddy' ? type : undefined;
           const installation = cli && systemCliUpdates?.versions?.[cli];
           const updating = !!(cli && systemCliUpdates?.updating.has(cli));
           const showUpdate = updating || (installation && installation.path === detection?.path);

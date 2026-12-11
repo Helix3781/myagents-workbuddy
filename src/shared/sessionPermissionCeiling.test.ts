@@ -25,6 +25,7 @@ const UNRESTRICTED_BY_RUNTIME: Readonly<Record<RuntimeType, string>> = {
   'claude-code': 'bypassPermissions',
   codex: 'no-restrictions',
   antigravity: 'dangerously-skip-permissions',
+  workbuddy: 'no-restrictions',
 };
 
 describe('sessionPermissionCeiling', () => {

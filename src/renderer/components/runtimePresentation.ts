@@ -4,6 +4,7 @@ import antigravityIcon from '@/assets/runtime-icons/antigravity.png';
 import myagentsIcon from '@/assets/runtime-icons/myagents.png';
 import claudeCodeIcon from '@/assets/runtime-icons/claude-code.png';
 import codexIcon from '@/assets/runtime-icons/codex.png';
+import workbuddyIcon from '@/assets/runtime-icons/workbuddy.png';
 import dshIcon from '@/assets/runtime-icons/deepseek-harness.png';
 
 export function runtimeChoicePatch(choice: RuntimeOption) {
@@ -31,6 +32,7 @@ export const RUNTIME_PRESENTATION: Record<RuntimeOption, RuntimePresentation> = 
   antigravity: { name: 'Antigravity CLI', icon: antigravityIcon },
   'managed-codex': { name: 'MyAgents (Codex)', icon: myagentsIcon, engineIcon: codexIcon },
   codex: { name: 'Codex CLI', icon: codexIcon },
+  workbuddy: { name: 'WorkBuddy CLI', icon: workbuddyIcon },
 };
 
 /** Managed Codex and the user's Codex CLI share a runtime type, but not an owner. */

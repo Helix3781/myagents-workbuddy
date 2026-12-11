@@ -18,6 +18,7 @@ const detections: RuntimeDetections = {
   'claude-code': { installed: true, path: '/installed/claude' },
   antigravity: { installed: true, path: '/installed/agy' },
   codex: { installed: true, path: '/installed/codex' },
+  workbuddy: { installed: false },
 };
 
 function Menu({ retry, onChange }: { retry: () => void; onChange: () => void }) {

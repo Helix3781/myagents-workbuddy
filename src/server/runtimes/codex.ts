@@ -3593,15 +3593,25 @@ async function collectCodexDiagnostics(
 export class CodexRuntime implements AgentRuntime {
   readonly type: RuntimeType = 'codex';
 
+  /**
+   * Overridable command-context resolution. Subclasses (WorkBuddy) swap the
+   * binary name while reusing the entire Codex app-server protocol stack.
+   */
+  protected resolveContext(
+    args: Parameters<typeof resolveCodexCommandContext>[0] = {},
+  ): Promise<CodexCommandContext> {
+    return resolveCodexCommandContext(args);
+  }
+
   async detect(options?: RuntimeDetectionOptions): Promise<RuntimeDetection> {
-    const { commandPath, env } = await resolveCodexCommandContext({ source: 'system-cli' });
+    const { commandPath, env } = await this.resolveContext({ source: 'system-cli' });
     const detection = await detectCliInstallation(commandPath, env, options);
     if (!detection.version) return detection;
     return { ...detection, version: detection.version.replace(/^codex-cli\s*/i, '') };
   }
 
   async checkUnattendedLogin(signal: AbortSignal): Promise<boolean> {
-    const { commandPath, env } = await resolveCodexCommandContext({ source: 'system-cli' });
+    const { commandPath, env } = await this.resolveContext({ source: 'system-cli' });
     return cliStatus([commandPath, 'login', 'status'], env, signal);
   }
 
@@ -3625,7 +3635,7 @@ export class CodexRuntime implements AgentRuntime {
     }
     let context: CodexCommandContext;
     try {
-      const resolving = resolveCodexCommandContext({ source: runtimeSource, catalogTarget: options.catalogTarget });
+      const resolving = this.resolveContext({ source: runtimeSource, catalogTarget: options.catalogTarget });
       context = await (signal ? raceWithAbortSignal(resolving, signal) : resolving);
       signal?.throwIfAborted();
     } catch (err) {
@@ -3742,7 +3752,7 @@ export class CodexRuntime implements AgentRuntime {
     workspacePath?: string,
     envPolicy?: import('../../shared/types/runtime').RuntimeEnvPolicy,
   ): Promise<RuntimeDiagnostics> {
-    const context = await resolveCodexCommandContext({ source: 'system-cli', envPolicy });
+    const context = await this.resolveContext({ source: 'system-cli', envPolicy });
     const env = context.env;
     const cwd = workspacePath || env.HOME || process.cwd();
 
@@ -3815,7 +3825,7 @@ export class CodexRuntime implements AgentRuntime {
     // the subprocess actually saw (issue #194). The env policy is resolved by
     // the session caller from the agent's runtimeConfig.envPolicy.
     const envPolicy = runtimeSource === 'system-cli' ? options.envPolicy : undefined;
-    const context = await resolveCodexCommandContext({ source: runtimeSource, envPolicy });
+    const context = await this.resolveContext({ source: runtimeSource, envPolicy });
     const codexEnv = context.env;
     // Issue #194 — pin PWD to workspacePath so any Codex-internal tool that
     // consults `$PWD` (vs. the kernel-level cwd Rust's spawn passes) sees the
