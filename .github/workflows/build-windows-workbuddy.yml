@@ -57,7 +57,9 @@ jobs:
           function Step($name, [scriptblock]$body) {
             Write-Host "=== $name ==="
             & $body
-            if ($LASTEXITCODE -ne 0) { throw "$name failed with exit code $LASTEXITCODE" }
+            # $? works for both native commands and PowerShell cmdlets;
+            # $LASTEXITCODE is null after a cmdlet, which falsely fails the step.
+            if (-not $?) { throw "$name failed" }
           }
 
           # VC++ runtime DLLs required by the Windows bundle config.
@@ -72,7 +74,10 @@ jobs:
           # setup_windows.ps1 on dev machines; absent in a fresh checkout).
           Step 'Git installer (NSIS hook)' {
             $gitUrl = 'https://github.com/git-for-windows/git/releases/download/v2.52.0.windows.1/Git-2.52.0-64-bit.exe'
-            Invoke-WebRequest -Uri $gitUrl -OutFile 'src-tauri\nsis\Git-Installer.exe'
+            Invoke-WebRequest -Uri $gitUrl -OutFile 'src-tauri\nsis\Git-Installer.exe' -ErrorAction Stop
+            $size = (Get-Item 'src-tauri\nsis\Git-Installer.exe').Length
+            if ($size -lt 10MB) { throw "Git installer too small: $size bytes" }
+            Write-Host "  Git installer: $size bytes"
           }
 
           Step 'Bundled Node.js runtime' { & powershell -ExecutionPolicy Bypass -File scripts\download_nodejs.ps1 }
