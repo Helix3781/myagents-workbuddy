@@ -68,6 +68,13 @@ jobs:
             if (Test-Path $src) { Copy-Item $src (Join-Path $resDir $dll) -Force }
           }
 
+          # NSIS installer hook embeds Git-Installer.exe (downloaded by
+          # setup_windows.ps1 on dev machines; absent in a fresh checkout).
+          Step 'Git installer (NSIS hook)' {
+            $gitUrl = 'https://github.com/git-for-windows/git/releases/download/v2.52.0.windows.1/Git-2.52.0-64-bit.exe'
+            Invoke-WebRequest -Uri $gitUrl -OutFile 'src-tauri\nsis\Git-Installer.exe'
+          }
+
           Step 'Bundled Node.js runtime' { & powershell -ExecutionPolicy Bypass -File scripts\download_nodejs.ps1 }
           Step 'Claude SDK native binary' { & powershell -ExecutionPolicy Bypass -File scripts\ensure_claude_sdk_package.ps1 -Arch x64 -Stage }
           Step 'DSH runtime' { node scripts\integrated-runtimes\prepare-dsh-runtime.mjs --source release --target win32-x64 }
