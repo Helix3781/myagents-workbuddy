@@ -105,7 +105,7 @@ export const RUNTIME_DISPLAY_NAMES: Record<RuntimeType, string> = {
 
 /** Runtime processes that can be started before the first user turn. */
 export function runtimeSupportsPrewarm(runtime: RuntimeType): boolean {
-  return runtime === 'dsh' || runtime === 'codex' || runtime === 'antigravity';
+  return runtime === 'dsh' || runtime === 'codex' || runtime === 'antigravity' || runtime === 'workbuddy';
 }
 
 /**
@@ -137,7 +137,7 @@ function modelHasFamily(model: string, families: readonly string[]): boolean {
 export function modelLooksLikeRuntime(model: string, runtime: RuntimeType): boolean {
   const m = model.trim().toLowerCase();
   if (m.length === 0) return true;
-  if (runtime === 'codex') {
+  if (runtime === 'codex' || runtime === 'workbuddy') {
     if (modelHasFamily(m, ['gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt'])) return true;
     if (modelHasFamily(m, ['gemini', 'claude', 'sonnet', 'opus', 'haiku'])) return false;
     return true;
@@ -724,7 +724,7 @@ export function getDefaultRuntimePermissionMode(runtime: RuntimeType): string {
     case 'claude-code': return 'manual';
     case 'antigravity': return 'accept-edits';
     case 'codex': return 'full-auto';
-    case 'workbuddy': return 'auto-edit';
+    case 'workbuddy': return 'full-auto';
     case 'builtin': return 'auto';
     default: return '';
   }

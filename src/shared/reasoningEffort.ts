@@ -117,6 +117,7 @@ export function reasoningEffortChoices(
       return SDK_EFFORT_LEVELS;
     case 'antigravity': return null; // The active ACP session owns the available choices.
     case 'codex':
+    case 'workbuddy':
       return CODEX_EFFORT_LEVELS;
     case 'dsh': {
       if (!providerId || !model) return null;
