@@ -96,10 +96,15 @@ try {
         Write-Host "  (Fork / 自建无需上报可忽略本提示。)" -ForegroundColor Yellow
         Write-Host "=========================================" -ForegroundColor Yellow
         Write-Host ""
-        $continueAnalytics = Read-Host "是否继续构建? (Y/n)"
-        if ($continueAnalytics -eq "n" -or $continueAnalytics -eq "N") {
-            Write-Host "构建已取消" -ForegroundColor Red
-            throw "用户取消构建"
+        if (-not [Environment]::UserInteractive -or $env:CI -or [Console]::IsOutputRedirected) {
+            Write-Host "  非交互模式，跳过确认继续构建" -ForegroundColor Yellow
+        }
+        else {
+            $continueAnalytics = Read-Host "是否继续构建? (Y/n)"
+            if ($continueAnalytics -eq "n" -or $continueAnalytics -eq "N") {
+                Write-Host "构建已取消" -ForegroundColor Red
+                throw "用户取消构建"
+            }
         }
     }
     Write-Host ""
