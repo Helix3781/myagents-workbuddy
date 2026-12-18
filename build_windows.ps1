@@ -5,7 +5,8 @@
 
 param(
     [switch]$SkipTypeCheck,
-    [switch]$SkipPortable
+    [switch]$SkipPortable,
+    [switch]$SkipNativeInference
 )
 
 $ErrorActionPreference = "Stop"
@@ -217,12 +218,17 @@ try {
 
     # The prepare owner is the only source of target/cache-specific native
     # prerequisites. Check before installing dependencies or preparing target resources.
-    Write-Host "  检查原生推理构建依赖..." -ForegroundColor Cyan
-    & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc" --check-prerequisites
-    if ($LASTEXITCODE -ne 0) {
-        throw "原生推理构建依赖不完整，请按上方提示安装后重试"
+    if ($SkipNativeInference) {
+        Write-Host "  跳过原生推理构建依赖检查 (-SkipNativeInference)" -ForegroundColor Yellow
     }
-    Write-Host "  OK - 原生推理构建依赖检查完成" -ForegroundColor Green
+    else {
+        Write-Host "  检查原生推理构建依赖..." -ForegroundColor Cyan
+        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc" --check-prerequisites
+        if ($LASTEXITCODE -ne 0) {
+            throw "原生推理构建依赖不完整，请按上方提示安装后重试"
+        }
+        Write-Host "  OK - 原生推理构建依赖检查完成" -ForegroundColor Green
+    }
     Write-Host ""
 
     # ========================================
@@ -399,8 +405,13 @@ try {
     Write-Host "  准备离线文档与语音推理资源..." -ForegroundColor Cyan
     & node "$ProjectDir\scripts\prepare-cuse-bundle.mjs" "x86_64-pc-windows-msvc"
     if ($LASTEXITCODE -ne 0) { throw "Cuse Skill+CLI preparation failed" }
-    & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc"
-    if ($LASTEXITCODE -ne 0) { throw "原生推理资源准备失败" }
+    if ($SkipNativeInference) {
+        Write-Host "  跳过原生推理资源准备 (-SkipNativeInference，使用 resources 内现有产物)" -ForegroundColor Yellow
+    }
+    else {
+        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc"
+        if ($LASTEXITCODE -ne 0) { throw "原生推理资源准备失败" }
+    }
 
     & npm run tauri:build:prepared -- --target x86_64-pc-windows-msvc --config src-tauri/tauri.windows.conf.json --config $buildAssetsConfig
     if ($LASTEXITCODE -ne 0) {
