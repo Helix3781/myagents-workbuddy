@@ -91,10 +91,27 @@ function publish(source, destination) {
 
 export function installRuntime(root, os, cpu) {
   // npm.cmd requires a shell on Windows; every argument here is fixed/validated.
+  // npm >= 11.6 rejects user-level `allow-scripts=` config in project-scoped
+  // installs (EALLOWSCRIPTS). Use a dedicated userconfig derived from the real
+  // one with that line stripped so the runtime install stays isolated from
+  // whatever the global ~/.npmrc happens to contain.
+  const userConfig = resolveIsolatedUserNpmrc();
   execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', [
     'ci', `--fetch-timeout=${BUILD_DOWNLOAD_TIMEOUT_MS}`, `--fetch-retries=${BUILD_DOWNLOAD_ATTEMPTS - 1}`, '--no-audit', '--no-fund', '--ignore-scripts', '--force',
     `--os=${os}`, `--cpu=${cpu}`, ...(os === 'linux' ? ['--libc=glibc'] : []),
+    ...(userConfig ? [`--userconfig=${userConfig}`] : []),
   ], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+}
+
+function resolveIsolatedUserNpmrc() {
+  const osHomedir = process.env.USERPROFILE || process.env.HOME;
+  if (!osHomedir) return undefined;
+  let raw;
+  try { raw = readFileSync(join(osHomedir, '.npmrc'), 'utf8'); } catch { return undefined; }
+  const filtered = raw.split(/\r?\n/).filter(line => !/^\s*(allow-scripts|--allow-scripts)\s*=/.test(line)).join('\n');
+  const target = join(process.env.TEMP || process.env.TMP || osHomedir, 'myagents-build-user-npmrc');
+  writeFileSync(target, filtered);
+  return target;
 }
 
 export async function prepareNpmRuntime({ projectRoot, name, os, cpu, implementationFiles, validate, clean = () => {}, install = installRuntime, log = console.log }) {
