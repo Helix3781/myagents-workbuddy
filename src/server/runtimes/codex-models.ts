@@ -16,6 +16,8 @@ export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal): Prom
         hidden?: boolean; isDefault?: boolean;
         supportedReasoningEfforts?: { reasoningEffort: string; description?: string }[];
         defaultReasoningEffort?: string;
+        /** Credit multiplier surfaced by codex-family catalogs (e.g. workbuddy). */
+        rate?: number;
       }>;
       nextCursor?: string | null;
     };
@@ -28,6 +30,7 @@ export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal): Prom
         isDefault: model.isDefault,
         supportedReasoningEfforts: model.supportedReasoningEfforts,
         defaultReasoningEffort: model.defaultReasoningEffort,
+        ...(typeof model.rate === 'number' && Number.isFinite(model.rate) ? { creditRate: model.rate } : {}),
       });
     }
     cursor = result.nextCursor || undefined;

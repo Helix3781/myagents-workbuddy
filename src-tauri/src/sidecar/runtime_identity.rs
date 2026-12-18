@@ -166,7 +166,7 @@ fn runtime_identity_from_binding(binding: &serde_json::Value) -> Result<RuntimeI
                 .ok_or("runtimeBinding.implementationVersion is missing")?;
             RuntimeIdentity::new(Some("codex"), Some("managed-provider"))
         }
-        ("external", runtime @ ("claude-code" | "codex" | "antigravity")) => {
+        ("external", runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy")) => {
             RuntimeIdentity::new(Some(runtime), Some("system-cli"))
         }
         _ => return Err(format!("unsupported runtimeBinding {family}/{id}")),
@@ -184,7 +184,7 @@ fn runtime_identity_from_preference(
         ("integrated", "claude-agent-sdk") => Ok(RuntimeIdentity::new(Some("builtin"), None)),
         ("integrated", "dsh") => Ok(RuntimeIdentity::new(Some("dsh"), Some("integrated"))),
         ("managed-provider", "managed-codex") => Ok(RuntimeIdentity::new(Some("codex"), Some("managed-provider"))),
-        ("external", runtime @ ("claude-code" | "codex" | "antigravity")) => {
+        ("external", runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy")) => {
             Ok(RuntimeIdentity::new(Some(runtime), Some("system-cli")))
         }
         _ => Err(format!("unsupported runtimePreference {family}/{id}")),

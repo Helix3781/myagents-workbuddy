@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "MyAgents",
-  "version": "0.6.2",
+  "version": "0.6.2-wb1",
   "identifier": "com.myagents.app",
   "build": {
     "frontendDist": "../dist",
@@ -124,10 +124,8 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY3RkQ5QjIzMTE4RTgyRTkKUldUcGdvNFJJNXY5OTB3T2pnUzVUbjFrV203Zk5ZTDg0NVJRdGI0UVRranJzTUsvM0hGcmFlc0IK",
-      "endpoints": [
-        "https://download.myagents.io/update/{{target}}.json"
-      ]
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI5QUNFRTE2OTRFNThCNUQKUldSZGkrV1VGdTZzdVpRb2d3SGdVL2VYcW9pL3QxSnQ0M1pDUStUQjFPVDhRMVNhNU1BczVNSy8K",
+      "endpoints": []
     }
   }
 }

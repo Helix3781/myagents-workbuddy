@@ -124,7 +124,7 @@ import {
   rollbackPendingProductSession,
 } from './product-session-binding';
 import { resolveSessionConfig } from '../utils/resolve-session-config';
-import { isRuntimePermissionMode, resolveScheduledTurnPermissionMode } from '../../shared/types/runtime';
+import { isRuntimePermissionMode, projectDshPermissionModeForCodexFamily, resolveScheduledTurnPermissionMode } from '../../shared/types/runtime';
 import { runtimeConfigModel, runtimeConfigSource } from './scheduled-turn-preparation';
 
 function waitForDeadline<T>(promise: Promise<T>, timeoutMs: number): Promise<T | null> {
@@ -427,11 +427,17 @@ export function createExternalSessionEngine(kind: 'external' | 'integrated' = 'e
     },
 
     async sendDesktopMessage(request: DesktopMessageRequest): Promise<DesktopAdmissionResult> {
-      if (request.permissionMode !== undefined && !isRuntimePermissionMode(request.permissionMode, getActiveRuntimeType())) {
+      const runtime = getActiveRuntimeType();
+      // Codex-family channels (codex / workbuddy) speak their own permission
+      // vocabulary; project any dsh UI mode before validating.
+      const projectedPermissionMode = runtime === 'codex' || runtime === 'workbuddy'
+        ? projectDshPermissionModeForCodexFamily(request.permissionMode)
+        : request.permissionMode;
+      if (projectedPermissionMode !== undefined && !isRuntimePermissionMode(projectedPermissionMode, runtime)) {
         return {
           success: false,
           status: 400,
-          error: `Invalid permissionMode '${request.permissionMode}' for ${getActiveRuntimeSource() ?? getActiveRuntimeType()}`,
+          error: `Invalid permissionMode '${request.permissionMode}' for ${getActiveRuntimeSource() ?? runtime}`,
         };
       }
       if (request.asyncQuestionReply) {
@@ -441,7 +447,7 @@ export function createExternalSessionEngine(kind: 'external' | 'integrated' = 'e
       const sent = enqueueExternalSendForDesktop(
         request.text,
         request.images,
-        request.permissionMode,
+        projectedPermissionMode,
         request.model,
         {
           sessionId: request.sessionId,
@@ -453,7 +459,7 @@ export function createExternalSessionEngine(kind: 'external' | 'integrated' = 'e
           analyticsSource: request.analyticsSource,
           analyticsOrigin: request.analyticsOrigin,
           birthOrigin: request.birthOrigin,
-          permissionMode: request.permissionMode,
+          permissionMode: projectedPermissionMode,
           model: request.model,
           providerRoute: getActiveRuntimeType() === 'dsh' ? request.providerRoute : undefined,
           reasoningEffort: request.reasoningEffort,

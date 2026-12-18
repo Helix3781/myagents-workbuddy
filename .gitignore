@@ -137,3 +137,6 @@ myagents_files/
 
 # Local design playgrounds (HTML prototypes, previews), review only
 /playground/
+
+# Local Tauri updater signing keypair (fork builds)
+.tauri-key/

@@ -29,6 +29,7 @@ export default function AgentFunctionSettings({
     antigravity: { installed: false },
     "claude-code": { installed: false },
     codex: { installed: false },
+    workbuddy: { installed: false },
   });
   useEffect(() => {
     let active = true;

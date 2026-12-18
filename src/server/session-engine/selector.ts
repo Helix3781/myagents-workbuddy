@@ -21,7 +21,7 @@ import type {
   ExternalConfigSource,
   ExternalConfigUpdateResult,
 } from '../runtimes/external-session';
-import { isRuntimePermissionMode } from '../../shared/types/runtime';
+import { isRuntimePermissionMode, projectDshPermissionModeForCodexFamily } from '../../shared/types/runtime';
 import type { CapabilityOperationResult, SessionEngine, SessionEngineKind } from './types';
 import type { TurnOwner } from '../session-core/turn-queue';
 import { managementApi } from '../utils/management-api-client';
@@ -95,9 +95,15 @@ export async function updateExternalRuntimeConfigAtSelector(request: {
       body: { success: false, error: 'permissionMode must be a string or null' },
     };
   }
-  if (typeof requestedPermissionMode === 'string' && requestedPermissionMode.trim()) {
+  // Codex-family channels (codex / workbuddy) speak their own permission
+  // vocabulary; project any dsh UI mode before validating and persisting.
+  const effectivePermissionMode = typeof requestedPermissionMode === 'string'
+    && (activeRuntime === 'codex' || activeRuntime === 'workbuddy')
+    ? projectDshPermissionModeForCodexFamily(requestedPermissionMode)
+    : requestedPermissionMode;
+  if (typeof effectivePermissionMode === 'string' && effectivePermissionMode.trim()) {
     const runtimeSource = getActiveRuntimeSource();
-    if (!isRuntimePermissionMode(requestedPermissionMode, activeRuntime)) {
+    if (!isRuntimePermissionMode(effectivePermissionMode, activeRuntime)) {
       return {
         httpStatus: 400,
         body: {
@@ -111,7 +117,7 @@ export async function updateExternalRuntimeConfigAtSelector(request: {
   const patch: ExternalRuntimeConfigPatch = {
     ...('model' in request.runtimeConfig ? { model: request.runtimeConfig.model ?? '' } : {}),
     ...('permissionMode' in request.runtimeConfig
-      ? { permissionMode: (request.runtimeConfig.permissionMode as string | null) ?? '' }
+      ? { permissionMode: (effectivePermissionMode as string | null) ?? '' }
       : {}),
     ...('reasoningEffort' in request.runtimeConfig
       ? { reasoningEffort: request.runtimeConfig.reasoningEffort ?? '' }

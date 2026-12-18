@@ -552,6 +552,16 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
       ? (provider ? getModelDisplayName(provider, currentModelId) : currentModelId)
       : t('input.selectModel'));
 
+  // Credit multiplier of the effective external-runtime model (hidden when the
+  // catalog doesn't carry one — e.g. claude-code / codex native catalogs).
+  const currentModelCreditRateRaw = isExternalRuntime
+    ? runtimeModels?.find(m => m.value === selectedModel)?.creditRate
+      ?? runtimeModels?.find(m => m.isDefault)?.creditRate
+    : undefined;
+  const currentModelCreditRate = typeof currentModelCreditRateRaw === 'number' && Number.isFinite(currentModelCreditRateRaw)
+    ? currentModelCreditRateRaw
+    : undefined;
+
   const [showFileSearch, setShowFileSearch] = useState(false);
   const [fileSearchQuery, setFileSearchQuery] = useState('');
   const [atPosition, setAtPosition] = useState<number | null>(null);
@@ -2079,6 +2089,9 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
                 title={configControlLockTitle ?? t('input.switchModel')}
               >
                 <span className="max-w-[140px] truncate">{currentModelName}</span>
+                {currentModelCreditRate !== undefined && (
+                  <span className="shrink-0 text-xs text-[var(--ink-muted)]">×{currentModelCreditRate} credits</span>
+                )}
                 <ChevronUpIcon className="h-3 w-3 shrink-0" />
               </button>
               {/* The model list scrolls independently; the effort flyout uses
@@ -2121,7 +2134,14 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
                           {t('input.modelCatalogLoading')}
                         </div>
                       ) : (
-                        <div className="px-3 py-2 text-sm text-[var(--ink-muted)]">{t('input.modelCatalogEmpty')}</div>
+                        <div className="px-3 py-2 text-sm text-[var(--ink-muted)]">
+                          {t('input.modelCatalogEmpty')}
+                          {runtime === 'workbuddy' && onRuntimeModelsRetry && (
+                            <button type="button" className="ml-2 text-[var(--accent)] hover:underline" onClick={(e) => { e.stopPropagation(); onRuntimeModelsRetry(); }}>
+                              {t('input.refreshModelCatalog')}
+                            </button>
+                          )}
+                        </div>
                       ))}
                       {usesCliSessionSettings && onModelChange && (
                         <button type="button" aria-pressed={!selectedModel}
@@ -2158,6 +2178,9 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
                             }`}
                           >
                             {model.displayName}
+                            {typeof model.creditRate === 'number' && Number.isFinite(model.creditRate) && (
+                              <span className="ml-1.5 text-xs text-[var(--ink-muted)]">×{model.creditRate} credits</span>
+                            )}
                           </button>
                         );
                       })}

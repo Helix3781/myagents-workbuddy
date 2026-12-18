@@ -11,7 +11,7 @@ import type {
   RuntimeSource,
 } from '../../shared/types/runtime';
 
-type CatalogRuntime = 'codex' | 'antigravity' | 'claude-code';
+type CatalogRuntime = 'codex' | 'antigravity' | 'claude-code' | 'workbuddy';
 interface CatalogState {
   revision: string;
   request: number;

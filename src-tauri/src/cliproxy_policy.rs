@@ -17,7 +17,11 @@ pub fn version(value: &str) -> Result<[u64; 3], &'static str> {
 }
 
 pub fn select_release_index(app: &str, minimums: &[&str]) -> Result<Option<usize>, &'static str> {
-    let app = version(app)?;
+    // Fork builds carry a semver prerelease suffix (e.g. "0.6.2-wb1"); the
+    // signed policy thresholds compare numeric components only, so the App
+    // side is projected onto its numeric x.y.z base. Minimum floors stay strict.
+    let app_numeric = app.split(['-', '+']).next().unwrap_or(app);
+    let app = version(app_numeric)?;
     let mut seen = BTreeSet::new();
     let mut best = None;
     for (index, minimum) in minimums.iter().enumerate() {
@@ -39,7 +43,7 @@ mod tests {
         for app in ["0.4.17", "0.4.18", "0.4.19"] {
             assert_eq!(select_release_index(app, &floors), Ok(Some(1)));
         }
-        for app in ["0.4.20", "0.4.100", "1.0.0"] {
+        for app in ["0.4.20", "0.4.100", "1.0.0", "0.4.20-wb1"] {
             assert_eq!(select_release_index(app, &floors), Ok(Some(0)));
         }
         assert_eq!(select_release_index("0.4.16", &floors), Ok(None));

@@ -31,6 +31,7 @@ export const RUNTIME_PRESENTATION: Record<RuntimeOption, RuntimePresentation> = 
   antigravity: { name: 'Antigravity CLI', icon: antigravityIcon },
   'managed-codex': { name: 'MyAgents (Codex)', icon: myagentsIcon, engineIcon: codexIcon },
   codex: { name: 'Codex CLI', icon: codexIcon },
+  workbuddy: { name: 'WorkBuddy CLI', icon: codexIcon },
 };
 
 /** Managed Codex and the user's Codex CLI share a runtime type, but not an owner. */

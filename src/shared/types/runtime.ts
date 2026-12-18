@@ -23,8 +23,9 @@ import {
  * - builtin: Built-in Claude Agent SDK (current default)
  * - claude-code: Claude Code CLI (user-installed `claude`)
  * - codex: OpenAI Codex CLI (user-installed `codex`)
+ * - workbuddy: WorkBuddy CLI (user-installed `workbuddy`, codex-family adapter)
  */
-export type RuntimeType = 'builtin' | 'dsh' | 'claude-code' | 'codex' | 'antigravity';
+export type RuntimeType = 'builtin' | 'dsh' | 'claude-code' | 'codex' | 'antigravity' | 'workbuddy';
 
 /**
  * Distinguishes user-managed CLI runtimes from product-managed runtime-backed
@@ -72,6 +73,7 @@ export const VALID_RUNTIMES = [
   'claude-code',
   'codex',
   'antigravity',
+  'workbuddy',
 ] as const satisfies readonly RuntimeType[];
 
 /**
@@ -98,6 +100,7 @@ export const RUNTIME_DISPLAY_NAMES: Record<RuntimeType, string> = {
   'claude-code': 'Claude Code CLI',
   antigravity: 'Antigravity CLI',
   codex: 'OpenAI Codex CLI',
+  workbuddy: 'WorkBuddy CLI',
 };
 
 /** Runtime processes that can be started before the first user turn. */
@@ -319,6 +322,8 @@ export interface RuntimeModelInfo {
   supportedReasoningEfforts?: { reasoningEffort: string; description?: string }[];
   defaultReasoningEffort?: string;
   currentReasoningEffort?: string;
+  /** Credit multiplier reported by the runtime's model catalog (e.g. 0.35). */
+  creditRate?: number;
 }
 
 export const RUNTIME_MODEL_CATALOG_ERROR_CODES = [
@@ -616,6 +621,7 @@ export function getRuntimePermissionModes(runtime: RuntimeType): RuntimePermissi
     case 'claude-code': return CC_PERMISSION_MODES;
     case 'antigravity': return ANTIGRAVITY_PERMISSION_MODES;
     case 'codex': return CODEX_PERMISSION_MODES;
+    case 'workbuddy': return CODEX_PERMISSION_MODES;
     case 'builtin': return BUILTIN_PERMISSION_MODES;
     default: return [];
   }
@@ -629,7 +635,7 @@ export function isRuntimePermissionMode(
   const trimmed = typeof mode === 'string' ? mode.trim() : '';
   return Boolean(trimmed)
     // Historical read-only sessions and managed planning still use suggest.
-    && ((runtime === 'codex' && trimmed === 'suggest')
+    && (((runtime === 'codex' || runtime === 'workbuddy') && trimmed === 'suggest')
       || getRuntimePermissionModes(runtime).some(candidate => candidate.value === trimmed));
 }
 
@@ -641,6 +647,26 @@ export function projectPermissionModeForRuntime(
 ): string | undefined {
   const trimmed = typeof mode === 'string' ? mode.trim() : '';
   return isRuntimePermissionMode(trimmed, runtime) ? trimmed : undefined;
+}
+
+/**
+ * dsh UI permission vocabulary → codex-family channel vocabulary.
+ *
+ * WorkBuddy (and other codex-family external runtimes) speak CODEX_PERMISSION_MODES,
+ * while desktop/IM senders may still carry the dsh UI modes. Project at the
+ * validation boundary instead of extending `isRuntimePermissionMode`, so
+ * persisted values stay in the runtime's own vocabulary.
+ */
+export function projectDshPermissionModeForCodexFamily(
+  mode: string | null | undefined,
+): string | undefined {
+  const trimmed = typeof mode === 'string' ? mode.trim() : '';
+  switch (trimmed) {
+    case 'approval-required': return 'auto-edit';
+    case 'workspace-autonomous': return 'full-auto';
+    case 'full-autonomous': return 'no-restrictions';
+    default: return trimmed || undefined; // already codex-family or empty → passthrough
+  }
 }
 
 /**
@@ -698,6 +724,7 @@ export function getDefaultRuntimePermissionMode(runtime: RuntimeType): string {
     case 'claude-code': return 'manual';
     case 'antigravity': return 'accept-edits';
     case 'codex': return 'full-auto';
+    case 'workbuddy': return 'auto-edit';
     case 'builtin': return 'auto';
     default: return '';
   }
@@ -730,6 +757,7 @@ export function getMaxPermissionForRuntime(runtime: RuntimeType): string {
     case 'claude-code': return 'bypassPermissions';
     case 'antigravity': return ANTIGRAVITY_FULL_ACCESS;
     case 'codex':       return 'no-restrictions';
+    case 'workbuddy':   return 'no-restrictions';
     default:            return 'fullAgency';
   }
 }

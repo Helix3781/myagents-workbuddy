@@ -8,6 +8,7 @@ const DEFAULT_DETECTIONS: RuntimeDetections = {
   antigravity: { installed: false },
   'claude-code': { installed: false },
   codex: { installed: false },
+  workbuddy: { installed: false },
 };
 
 export function useRuntimeDetections(enabled = true) {
