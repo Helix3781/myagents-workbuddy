@@ -96,11 +96,18 @@ export function installRuntime(root, os, cpu) {
   // one with that line stripped so the runtime install stays isolated from
   // whatever the global ~/.npmrc happens to contain.
   const userConfig = resolveIsolatedUserNpmrc();
+  // npm run exports the parent npm's config as npm_config_* env vars; the
+  // user-level `allow-scripts=` entry then leaks in as an env-layer CLI policy,
+  // which npm >= 11.6 rejects outright in project-scoped installs. Strip it.
+  const cleanEnv = { ...process.env };
+  delete cleanEnv.npm_config_allow_scripts;
+  delete cleanEnv.npm_config_allowScripts;
+  delete cleanEnv.npm_config_allow_scripts_0;
   execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', [
     'ci', `--fetch-timeout=${BUILD_DOWNLOAD_TIMEOUT_MS}`, `--fetch-retries=${BUILD_DOWNLOAD_ATTEMPTS - 1}`, '--no-audit', '--no-fund', '--ignore-scripts', '--force',
     `--os=${os}`, `--cpu=${cpu}`, ...(os === 'linux' ? ['--libc=glibc'] : []),
     ...(userConfig ? [`--userconfig=${userConfig}`] : []),
-  ], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+  ], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32', env: cleanEnv });
 }
 
 function resolveIsolatedUserNpmrc() {
