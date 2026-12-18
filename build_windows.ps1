@@ -169,7 +169,7 @@ try {
     # Rust toolchain/components/target 必须与 rust-toolchain.toml 和 CI 对齐。
     if ($depOk) {
         try {
-            & "$ProjectDir\scripts\ensure_rust_toolchain.ps1" -Targets @("x86_64-pc-windows-msvc")
+            & "$ProjectDir\scripts\ensure_rust_toolchain.ps1" -Targets @("x86_64-pc-windows-gnu")
         } catch {
             Write-Host "  Rust toolchain 准备失败: $_" -ForegroundColor Red
             $depOk = $false
@@ -223,7 +223,7 @@ try {
     }
     else {
         Write-Host "  检查原生推理构建依赖..." -ForegroundColor Cyan
-        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc" --check-prerequisites
+        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-gnu" --check-prerequisites
         if ($LASTEXITCODE -ne 0) {
             throw "原生推理构建依赖不完整，请按上方提示安装后重试"
         }
@@ -342,8 +342,8 @@ try {
     # 清理构建输出目录
     $dirsToClean = @(
         @{ Path = "dist"; Name = "前端构建输出" },
-        @{ Path = "src-tauri\target\x86_64-pc-windows-msvc\release\bundle"; Name = "打包输出" },
-        @{ Path = "src-tauri\target\x86_64-pc-windows-msvc\release\resources"; Name = "resources 缓存 (CRITICAL)" }
+        @{ Path = "src-tauri\target\x86_64-pc-windows-gnu\release\bundle"; Name = "打包输出" },
+        @{ Path = "src-tauri\target\x86_64-pc-windows-gnu\release\resources"; Name = "resources 缓存 (CRITICAL)" }
     )
 
     foreach ($dir in $dirsToClean) {
@@ -403,17 +403,17 @@ try {
     Write-Host "  这可能需要几分钟，请耐心等待..." -ForegroundColor Yellow
 
     Write-Host "  准备离线文档与语音推理资源..." -ForegroundColor Cyan
-    & node "$ProjectDir\scripts\prepare-cuse-bundle.mjs" "x86_64-pc-windows-msvc"
+    & node "$ProjectDir\scripts\prepare-cuse-bundle.mjs" "x86_64-pc-windows-gnu"
     if ($LASTEXITCODE -ne 0) { throw "Cuse Skill+CLI preparation failed" }
     if ($SkipNativeInference) {
         Write-Host "  跳过原生推理资源准备 (-SkipNativeInference，使用 resources 内现有产物)" -ForegroundColor Yellow
     }
     else {
-        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-msvc"
+        & node "$ProjectDir\scripts\prepare-native-inference.mjs" "x86_64-pc-windows-gnu"
         if ($LASTEXITCODE -ne 0) { throw "原生推理资源准备失败" }
     }
 
-    & npm run tauri:build:prepared -- --target x86_64-pc-windows-msvc --config src-tauri/tauri.windows.conf.json --config $buildAssetsConfig
+    & npm run tauri:build:prepared -- --target x86_64-pc-windows-gnu --config src-tauri/tauri.windows.conf.json --config $buildAssetsConfig
     if ($LASTEXITCODE -ne 0) {
         throw "Tauri 构建失败"
     }
@@ -427,7 +427,7 @@ try {
     if (-not $SkipPortable) {
         Write-Host "[6.5/7] 创建便携版 ZIP..." -ForegroundColor Blue
 
-        $targetDir = "src-tauri\target\x86_64-pc-windows-msvc\release"
+        $targetDir = "src-tauri\target\x86_64-pc-windows-gnu\release"
         $nsisDir = "$targetDir\bundle\nsis"
         # Cargo package name is `myagents` (lowercase), so Tauri's main binary is
         # myagents.exe — NOT MyAgents.exe (that's only the productName / shortcut).
@@ -479,7 +479,7 @@ try {
     # 显示构建产物
     # ========================================
     Write-Host "[7/7] 输出构建产物..." -ForegroundColor Blue
-    $bundleDir = "src-tauri\target\x86_64-pc-windows-msvc\release\bundle"
+    $bundleDir = "src-tauri\target\x86_64-pc-windows-gnu\release\bundle"
     $nsisDir = Join-Path $bundleDir "nsis"
 
     Write-Host "=========================================" -ForegroundColor Green
