@@ -133,6 +133,7 @@ async fn runtime_model_catalog_target_handler(
     }
     let binary = match query.runtime.as_str() {
         "codex" => "codex",
+        "workbuddy" => "workbuddy",
         "antigravity" => "agy",
         _ => {
             return no_store_json(

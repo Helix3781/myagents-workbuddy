@@ -248,7 +248,7 @@ export function snapshotForImRuntimeSwitch(
     enabledOfficialToolIds: source.enabledOfficialToolIds ?? [],
   };
   return snapshotForImSession(agent, { runtimeOverride: runtime,
-    runtimeSourceOverride: runtimeSource ?? (runtime === 'codex' || runtime === 'claude-code' || runtime === 'antigravity' ? 'system-cli' : undefined),
+    runtimeSourceOverride: runtimeSource ?? (runtime === 'codex' || runtime === 'claude-code' || runtime === 'antigravity' || runtime === 'workbuddy' ? 'system-cli' : undefined),
     managedCodexProviderReady: runtimeSource === 'managed-provider' });
 }
 

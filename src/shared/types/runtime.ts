@@ -682,7 +682,7 @@ export function permissionModeLooksLikeRuntime(mode: string, runtime: RuntimeTyp
   if (!trimmed) return true;
   // Hidden historical modes still belong to their runtime; removing a menu
   // option must not make that value an unknown, portable future extension.
-  if (trimmed === 'suggest') return runtime === 'codex';
+  if (trimmed === 'suggest') return runtime === 'codex' || runtime === 'workbuddy';
 
   const ownModes = new Set(getRuntimePermissionModes(runtime).map((m) => m.value));
   if (ownModes.has(trimmed)) return true;

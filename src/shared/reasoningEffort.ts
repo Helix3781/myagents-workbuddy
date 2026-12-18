@@ -161,7 +161,7 @@ export function coerceReasoningEffortForRuntime(
 ): string | undefined {
   const effort = normalizeReasoningEffort(value);
   if (!effort) return undefined;
-  if (runtime === 'codex' || runtime === 'antigravity') return effort;
+  if (runtime === 'codex' || runtime === 'workbuddy' || runtime === 'antigravity') return effort;
   if (runtime === 'dsh') return effort === 'off' || isSdkEffortLevel(effort) ? effort : undefined;
   if (runtime === 'claude-code') return isSdkEffortLevel(effort) ? effort : undefined;
   if (runtime !== 'builtin') return undefined;

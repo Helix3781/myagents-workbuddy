@@ -78,7 +78,7 @@ export default function WorkspaceBasicsSection({ project, agent }: WorkspaceBasi
   );
   const usesSystemCli = !usesProductConfiguration && !usesManagedCodexProvider;
   const isAntigravity = currentRuntime === 'antigravity';
-  const systemModelRuntime = usesSystemCli && (currentRuntime === 'codex' || isAntigravity) ? currentRuntime : undefined;
+  const systemModelRuntime = usesSystemCli && (currentRuntime === 'codex' || currentRuntime === 'workbuddy' || isAntigravity) ? currentRuntime : undefined;
   const usesNativeModelSettings = usesManagedCodexProvider || systemModelRuntime !== undefined;
   const systemCatalog = useRuntimeModelCatalog(systemModelRuntime,
     openPopup === 'model' || openPopup === 'effort', 'system-cli',
@@ -185,7 +185,7 @@ export default function WorkspaceBasicsSection({ project, agent }: WorkspaceBasi
 
   const handlePermissionSelect = (mode: string) => {
     if (mode === ANTIGRAVITY_FULL_ACCESS) toast.warning(tChat('input.antigravityAutonomyWarning'), 5000);
-    const patch = (currentRuntime === 'codex' || isAntigravity)
+    const patch = (currentRuntime === 'codex' || currentRuntime === 'workbuddy' || isAntigravity)
       ? { runtimeConfigPatch: { preference, fields: { permissionMode: mode } } }
       : { permissionMode: mode as AgentConfig['permissionMode'] };
     void saveAgentConfig(patch).catch(() => toast.warning(tChat('shell.toasts.configPartiallySaved')));
@@ -257,12 +257,12 @@ export default function WorkspaceBasicsSection({ project, agent }: WorkspaceBasi
 
   const effectivePermissionMode = usesManagedCodexProvider
     ? managedCodexAgentPermission(agent) ?? getDefaultRuntimePermissionMode('codex')
-    : currentRuntime === 'codex' || isAntigravity
+    : currentRuntime === 'codex' || currentRuntime === 'workbuddy' || isAntigravity
       ? projectPermissionModeForRuntime(agentRuntimeConfig?.permissionMode, currentRuntime)
         ?? getDefaultRuntimePermissionMode(currentRuntime)
       : agent?.permissionMode ?? project?.permissionMode;
   const permissionTextKey = isAntigravity ? 'antigravityPermissionModes' : 'permissionModes';
-  const permissionModeChoices = currentRuntime === 'dsh' || currentRuntime === 'codex' || isAntigravity
+  const permissionModeChoices = currentRuntime === 'dsh' || currentRuntime === 'codex' || currentRuntime === 'workbuddy' || isAntigravity
     ? getRuntimePermissionModes(currentRuntime).map(mode => ({
         ...mode,
         label: tChat(`input.${permissionTextKey}.${mode.value}.label`, { defaultValue: mode.label }),
@@ -270,14 +270,14 @@ export default function WorkspaceBasicsSection({ project, agent }: WorkspaceBasi
       }))
     : PERMISSION_MODES.map(mode => permissionText(mode.value, t));
   const permissionMode = permissionModeChoices.find(mode => mode.value === effectivePermissionMode)
-    ?? (currentRuntime === 'codex' && effectivePermissionMode === 'suggest'
+    ?? ((currentRuntime === 'codex' || currentRuntime === 'workbuddy') && effectivePermissionMode === 'suggest'
       ? { value: 'suggest', label: tChat('input.permissionModes.suggest.label'), icon: '🔍' }
       : permissionModeChoices[0]!);
 
   // #324 — agent-level 推理强度 default (builtin; no project fallback — the
   // agent is the only storage for this field).
   const effectiveReasoningEffort = (usesNativeModelSettings ? nativeEffort : agent?.reasoningEffort) ?? 'default';
-  const defaultEffortLabel = usesNativeModelSettings && systemModelRuntime !== 'codex' && effortModel?.defaultReasoningEffort
+  const defaultEffortLabel = usesNativeModelSettings && systemModelRuntime !== 'codex' && systemModelRuntime !== 'workbuddy' && effortModel?.defaultReasoningEffort
     ? `${t('agentSettings.basics.defaultValue')} (${effortModel.defaultReasoningEffort})`
     : t('agentSettings.basics.defaultValue');
   const effectiveReasoningEffortChoices = usesNativeModelSettings
@@ -408,7 +408,7 @@ export default function WorkspaceBasicsSection({ project, agent }: WorkspaceBasi
           </div>
         )}
 
-        {(usesProductConfiguration || currentRuntime === 'codex' || isAntigravity) && (
+        {(usesProductConfiguration || currentRuntime === 'codex' || currentRuntime === 'workbuddy' || isAntigravity) && (
           <WorkspacePermissionField compact value={permissionMode} onChange={handlePermissionSelect}
             items={permissionModeChoices.filter(mode => !('hidden' in mode && mode.hidden))} />
         )}

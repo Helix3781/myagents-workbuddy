@@ -35,6 +35,7 @@ const RUNTIME_OPTIONS: { type: RuntimeOption; group: 'integrated' | 'external' }
   { type: 'claude-code', group: 'external' },
   { type: 'antigravity', group: 'external' },
   { type: 'codex', group: 'external' },
+  { type: 'workbuddy', group: 'external' },
 ];
 
 const CLI_INSTALL_GUIDES: Record<SystemCli, string> = {

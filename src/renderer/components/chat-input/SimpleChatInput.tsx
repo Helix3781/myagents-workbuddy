@@ -231,7 +231,7 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
   const isExternalRuntime = usesExternalRuntimeControls;
   const usesManagedCodex = isRuntimeBackedProvider(provider);
   const usesCliSessionSettings = isExternalRuntime && (
-    runtime === 'antigravity' || (runtime === 'codex' && mcpEffectiveSnapshot?.runtimeSource !== 'managed-provider')
+    runtime === 'antigravity' || ((runtime === 'codex' || runtime === 'workbuddy') && mcpEffectiveSnapshot?.runtimeSource !== 'managed-provider')
   );
   const usesProductMcp = !isExternalRuntime || usesCliSessionSettings;
   const antigravityMcpReadOnly = runtime === 'antigravity' && !isLauncherMode;
@@ -468,7 +468,7 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
         ? runtimeModels?.find(model => model.isCurrent) ?? runtimeModels?.find(model => model.isDefault)
         : undefined))
     : undefined;
-  const usesCodexCatalog = usesManagedCodex || (isExternalRuntime && runtime === 'codex');
+  const usesCodexCatalog = usesManagedCodex || (isExternalRuntime && (runtime === 'codex' || runtime === 'workbuddy'));
   const codexEffortModel = runtimeModels?.find(model => selectedModel ? model.value === selectedModel : model.isDefault);
   const effortModel = usesCodexCatalog && runtimeModels !== undefined
     ? codexEffortModel
@@ -480,7 +480,7 @@ const SimpleChatInput = memo(forwardRef<SimpleChatInputHandle, SimpleChatInputPr
             ?? antigravityEffortModel?.defaultReasoningEffort)
         : antigravityEffortModel?.defaultReasoningEffort)
     : usesCodexCatalog ? effortModel?.defaultReasoningEffort : undefined;
-  const defaultEffortLabel = reportedDefaultEffort && !(usesCliSessionSettings && runtime === 'codex')
+  const defaultEffortLabel = reportedDefaultEffort && !(usesCliSessionSettings && (runtime === 'codex' || runtime === 'workbuddy'))
     ? `${t('input.reasoningDefault')} (${reportedDefaultEffort})`
     : t('input.reasoningDefault');
   const effortChoices = onReasoningEffortChange

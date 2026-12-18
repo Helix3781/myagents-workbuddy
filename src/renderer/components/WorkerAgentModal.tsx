@@ -54,12 +54,12 @@ export default function WorkerAgentModal({ projectId, agentId, workers, worker, 
   const selectedNativeModel = models.find(candidate => candidate.value === draft.model);
   const effortModel = draft.model ? selectedNativeModel : models.find(item => item.isDefault);
   const selectedEffort = normalizeReasoningEffort(draft.reasoningEffort);
-  const effort = runtime === 'codex' || runtime === 'antigravity'
+  const effort = runtime === 'codex' || runtime === 'workbuddy' || runtime === 'antigravity'
     ? effortModel?.supportedReasoningEfforts?.map(item => item.reasoningEffort) ?? []
     : reasoningEffortChoices(runtime, provider?.apiProtocol, provider?.id, draft.model ?? provider?.primaryModel, provider?.config.baseUrl) ?? [];
   const permissionChoices = getWorkerPermissionModes(runtime).map(mode => runtime === 'builtin' ? permissionText(mode.value, t) : ({
     ...mode,
-    label: runtime === 'codex'
+    label: runtime === 'codex' || runtime === 'workbuddy'
       ? chat('input.permissionModes.no-restrictions.label')
       : runtime === 'dsh' ? chat(`input.permissionModes.${mode.value}.label`)
         : runtime === 'antigravity' ? t('workers.permissions.fullAccess') : mode.label,

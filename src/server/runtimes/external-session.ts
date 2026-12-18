@@ -3116,7 +3116,7 @@ function seedTurnWatchdogEstimate(extraText = ''): void {
   const runtimeType =
     getExternalActiveRuntime()?.type ?? getCurrentRuntimeType();
   setExternalCurrentTurnEstimatedInputTokens(
-    runtimeType === 'codex'
+    runtimeType === 'codex' || runtimeType === 'workbuddy'
       ? estimatedContextTokensFromMessages(
           getExternalSessionMessagesSnapshot(),
           extraText,
@@ -4088,7 +4088,7 @@ function isManagedCodexProductRuntime(): boolean {
 }
 
 function usesCliSessionMcp(runtime = getCurrentRuntimeType(), source = getCurrentRuntimeSource()): boolean {
-  return runtime === 'antigravity' || (runtime === 'codex' && source === 'system-cli');
+  return runtime === 'antigravity' || ((runtime === 'codex' || runtime === 'workbuddy') && source === 'system-cli');
 }
 
 function cliMcpSelectionOverride(
@@ -4099,7 +4099,7 @@ function cliMcpSelectionOverride(
 ): readonly string[] | undefined {
   // The desktop PATCH is the selection owner even if the live update is
   // delayed while a Tab adopts its existing Sidecar.
-  return metadata && (runtime === 'codex' || scenario.type === 'desktop')
+  return metadata && (runtime === 'codex' || runtime === 'workbuddy' || scenario.type === 'desktop')
     ? undefined : requestedIds ?? undefined;
 }
 
@@ -5516,13 +5516,13 @@ async function _doStartExternalSession(options: {
       ...(dshSystemContext === undefined
         ? {}
         : { systemContext: dshSystemContext }),
-      model: startModel ?? (runtimeType === 'codex' && runtimeSource === 'system-cli'
+      model: startModel ?? ((runtimeType === 'codex' || runtimeType === 'workbuddy') && runtimeSource === 'system-cli'
         && existingMetadataAtStart?.configSnapshotAt ? '' : undefined),
       providerRoute: runtimeType === 'dsh'
         ? options.messageOperation?.runtimeConfig.providerRoute
         : undefined,
       permissionMode: runtimePermissionMode,
-      reasoningEffort: runtimeType === 'codex' && runtimeSource === 'system-cli' &&
+      reasoningEffort: (runtimeType === 'codex' || runtimeType === 'workbuddy') && runtimeSource === 'system-cli' &&
         existingMetadataAtStart?.reasoningEffort === 'default' && !startReasoningEffort
         ? 'default' : startReasoningEffort,
       requireReasoningEffort: existingMetadataAtStart?.materializationState === 'prepared' &&
@@ -10153,8 +10153,8 @@ async function resolveRuntimeModelCatalog(
 ): Promise<import('../../shared/types/runtime').RuntimeModelCatalogResult> {
   if (runtimeType === 'builtin') return { models: [] };
   const runtimeSource =
-    runtimeType === 'antigravity' ? 'system-cli' : runtimeType === 'codex' ? options.runtimeSource ?? 'system-cli' : undefined;
-  const sessionCatalog = !options.installationOnly && (runtimeType === 'codex' || runtimeType === 'antigravity') &&
+    runtimeType === 'antigravity' ? 'system-cli' : (runtimeType === 'codex' || runtimeType === 'workbuddy') ? options.runtimeSource ?? 'system-cli' : undefined;
+  const sessionCatalog = !options.installationOnly && (runtimeType === 'codex' || runtimeType === 'antigravity' || runtimeType === 'workbuddy') &&
     getCurrentRuntimeType() === runtimeType && getCurrentRuntimeSource() === runtimeSource;
   const sessionRole = process.env.MYAGENTS_SIDECAR_ROLE === 'session';
   const productId = getCurrentBoundSessionId();
@@ -10178,7 +10178,7 @@ async function resolveRuntimeModelCatalog(
     const bound = readOwner();
     let catalogTarget: SystemCliCatalogTarget | undefined;
     if (options.desktopInventory && process.env.MYAGENTS_SIDECAR_ROLE === 'global'
-        && runtimeSource === 'system-cli' && (runtimeType === 'codex' || runtimeType === 'antigravity')) {
+        && runtimeSource === 'system-cli' && (runtimeType === 'codex' || runtimeType === 'antigravity' || runtimeType === 'workbuddy')) {
       const result = await managementApi(`/api/runtime/model-catalog-target?runtime=${runtimeType}`, 'GET', undefined,
         { parentSignal: options.signal });
       options.signal?.throwIfAborted();

@@ -2020,7 +2020,7 @@ export default function App({ rendererAttachment = COLD_RENDERER_ATTACHMENT }: {
         const runtimeModel = initialMessage?.runtimeModel !== undefined
           ? initialMessage.runtimeModel : sessionBirthHint?.runtimeModel;
         const systemCli = initialMessage?.systemCliRuntime;
-        const systemCliBirth = systemCli === 'codex' || systemCli === 'antigravity';
+        const systemCliBirth = systemCli === 'codex' || systemCli === 'antigravity' || systemCli === 'workbuddy';
         const managedBirth = !systemCliBirth && Boolean(identity ||
           initialMessage?.managedCodex || sessionBirthHint?.managedCodex ||
           (!systemCli && !initialMessage?.builtinSelection && !sessionBirthHint?.builtinSelection &&

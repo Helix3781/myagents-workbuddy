@@ -47,14 +47,14 @@ export async function modelContext(agentId: string, sessionId?: string, base?: P
   if (metadata && !metadata.configSnapshotAt) throw new Error('Legacy Session must be frozen before model selection');
   const current = metadata ?? base ?? snapshotForImSession(agent, { managedCodexProviderReady: isManagedCodexProviderReady(config), runtimePolicy: { defaultIntegratedRuntime: config.defaultIntegratedRuntime } });
   // Effort choices and Provider compatibility depend on the endpoint of this Session or peer config.
-  const currentEnv = current.runtime === 'codex' || current.runtime === 'antigravity' || current.runtime === 'claude-code' ? undefined : metadata ? resolveWorkspaceConfig(workspacePath, metadata, { includeMcp: false }).providerEnv
+  const currentEnv = current.runtime === 'codex' || current.runtime === 'antigravity' || current.runtime === 'claude-code' || current.runtime === 'workbuddy' ? undefined : metadata ? resolveWorkspaceConfig(workspacePath, metadata, { includeMcp: false }).providerEnv
     : resolveProviderEnv(current.providerId ?? agent.providerId ?? 'anthropic-sub', config, current.model);
   const runtime = current.runtime ?? 'builtin';
-  const nativeCli = (runtime === 'codex' || runtime === 'claude-code' || runtime === 'antigravity') && current.runtimeSource !== 'managed-provider';
+  const nativeCli = (runtime === 'codex' || runtime === 'claude-code' || runtime === 'antigravity' || runtime === 'workbuddy') && current.runtimeSource !== 'managed-provider';
   const options: ImModelOption[] = [];
   if (nativeCli) {
     const models = await queryRuntimeModels(runtime, { runtimeSource: current.runtimeSource ?? 'system-cli' });
-    for (const model of models as import('../../shared/types/runtime').RuntimeModelInfo[]) options.push({ selection: { kind: 'external-cli', runtime, runtimeSource: current.runtimeSource ?? 'system-cli', model: model.value }, group: runtime === 'antigravity' ? 'Antigravity CLI' : runtime === 'codex' ? 'Codex CLI' : 'Claude Code', name: model.displayName, isCurrent: current.model === model.value || (runtime === 'antigravity' && !!model.isCurrent), requiresNewSession: false, capabilities: model });
+    for (const model of models as import('../../shared/types/runtime').RuntimeModelInfo[]) options.push({ selection: { kind: 'external-cli', runtime, runtimeSource: current.runtimeSource ?? 'system-cli', model: model.value }, group: runtime === 'antigravity' ? 'Antigravity CLI' : runtime === 'codex' ? 'Codex CLI' : runtime === 'workbuddy' ? 'WorkBuddy CLI' : 'Claude Code', name: model.displayName, isCurrent: current.model === model.value || (runtime === 'antigravity' && !!model.isCurrent), requiresNewSession: false, capabilities: model });
   } else {
     const managed = runtime === 'codex' && current.runtimeSource === 'managed-provider';
     const managedModels = managed && isManagedCodexProviderReady(config)

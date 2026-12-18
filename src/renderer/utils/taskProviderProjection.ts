@@ -24,7 +24,7 @@ export interface TaskExecutionOverrideProjection {
 export function projectTaskExecutionOverrides(
   input: TaskExecutionOverrideInput,
 ): TaskExecutionOverrideProjection {
-  if (input.runtime === 'codex') {
+  if (input.runtime === 'codex' || input.runtime === 'workbuddy') {
     return { runtime: input.runtime, runtimeConfig: input.runtimeConfig };
   }
   if (isRuntimeBackedProviderId(input.providerId) && !input.model) {

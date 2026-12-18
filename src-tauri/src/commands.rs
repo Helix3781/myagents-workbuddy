@@ -3780,6 +3780,7 @@ fn run_runtime_detection_with_policy(
         ("claude-code", "claude"),
         ("antigravity", "agy"),
         ("codex", "codex"),
+        ("workbuddy", "workbuddy"),
     ] {
         results.insert(
             runtime.to_string(),

@@ -312,7 +312,7 @@ export default function Launcher({
     !isDshReadyForLaunch(runtimeDetections.dsh.readiness);
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const runtimeModelCatalog = useRuntimeModelCatalog(
-    !usesManagedCodexProvider && (launcherRuntime === 'codex' || launcherRuntime === 'antigravity') ? launcherRuntime : undefined,
+    !usesManagedCodexProvider && (launcherRuntime === 'codex' || launcherRuntime === 'antigravity' || launcherRuntime === 'workbuddy') ? launcherRuntime : undefined,
     modelMenuOpen, 'system-cli', runtimeDetections[launcherRuntime]?.revision, { allowFallback: true },
   );
   const launcherRuntimeModels = usesManagedCodexProvider
@@ -323,7 +323,7 @@ export default function Launcher({
       ? DSH_PERMISSION_MODES
       : launcherRuntime === 'claude-code'
         ? CC_PERMISSION_MODES
-        : launcherRuntime === 'codex'
+        : launcherRuntime === 'codex' || launcherRuntime === 'workbuddy'
           ? CODEX_PERMISSION_MODES
           : undefined;
 
@@ -610,7 +610,7 @@ export default function Launcher({
   const handleLauncherModelChange = useCallback(
     (model: string | undefined) => {
       setLauncherSelectedModel(model);
-      const usesNativeEffort = launcherRuntime === 'antigravity' || launcherRuntime === 'codex';
+      const usesNativeEffort = launcherRuntime === 'antigravity' || launcherRuntime === 'codex' || launcherRuntime === 'workbuddy';
       const modelCapabilities = launcherRuntimeModels.find(item => model ? item.value === model : item.isDefault);
       const requireConfirmedSupport = model !== launcherSelectedModel && Boolean(runtimeModelCatalog.degradedWarning);
       const nextEffort = usesNativeEffort
@@ -896,7 +896,7 @@ export default function Launcher({
         text,
         images,
         permissionMode: effectiveLauncherPermissionMode,
-        mcpEnabledServers: !usesManagedCodexProvider && (selectedRuntime === 'codex' || selectedRuntime === 'antigravity')
+        mcpEnabledServers: !usesManagedCodexProvider && (selectedRuntime === 'codex' || selectedRuntime === 'antigravity' || selectedRuntime === 'workbuddy')
           ? [...launcherWorkspaceMcpEnabled]
           : launcherWorkspaceMcpEnabled.filter((id) => launcherGlobalMcpEnabled.includes(id)),
         ...(carriedEnabledPlugins.length > 0
@@ -905,12 +905,12 @@ export default function Launcher({
         enabledOfficialToolIds: carriedOfficialTools,
         ...(builtinSelection ? { builtinSelection } : {}),
         ...(usesManagedCodexProvider ? { managedCodex: true } : isExternalRuntime ? { systemCliRuntime: selectedRuntime } : {}),
-        ...(usesManagedCodexProvider || selectedRuntime === 'codex' || selectedRuntime === 'antigravity'
+        ...(usesManagedCodexProvider || selectedRuntime === 'codex' || selectedRuntime === 'antigravity' || selectedRuntime === 'workbuddy'
           ? { runtimeModel: runtimeModel ?? null }
           : runtimeModel ? { runtimeModel } : {}),
         // #324 — hand-carry: don't bet the async agent-config write wins
         // the race against the new tab's mount/seed.
-        ...(usesManagedCodexProvider || selectedRuntime === 'codex' || selectedRuntime === 'antigravity' ||
+        ...(usesManagedCodexProvider || selectedRuntime === 'codex' || selectedRuntime === 'antigravity' || selectedRuntime === 'workbuddy' ||
           launcherReasoningEffort !== 'default'
           ? { reasoningEffort: launcherReasoningEffort }
           : {}),
