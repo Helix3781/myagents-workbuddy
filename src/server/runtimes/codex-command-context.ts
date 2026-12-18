@@ -8,7 +8,7 @@ import {
   MANAGED_CODEX_REQUIRED_RUNTIME,
   isCanonicalManagedCodexRuntimeVersion,
 } from '../../shared/config-types';
-import type { RuntimeEnvPolicy, RuntimeSource } from '../../shared/types/runtime';
+import type { RuntimeEnvPolicy, RuntimeSource, RuntimeType } from '../../shared/types/runtime';
 import { INTERNAL_CLI_TOKEN_ENV } from '../../shared/externalCliCapabilities';
 import { ensureDirSync } from '../utils/fs-utils';
 import { ensureShellPath, getShellEnv } from '../utils/shell';
@@ -352,9 +352,12 @@ export async function resolveCodexCommandContext(args: {
   source?: RuntimeSource;
   envPolicy?: RuntimeEnvPolicy;
   catalogTarget?: SystemCliCatalogTarget;
+  /** Runtime identity whose CLI is being resolved (codex speaks `codex`; workbuddy speaks `workbuddy`). */
+  runtime?: RuntimeType;
 } = {}): Promise<CodexCommandContext> {
   await ensureShellPath();
   const source = args.source ?? 'system-cli';
+  const runtime = args.runtime ?? 'codex';
   if (source === 'managed-provider') {
     const platform = managedCodexPlatform();
     const installation = resolveManagedCodexInstallation();
@@ -368,10 +371,11 @@ export async function resolveCodexCommandContext(args: {
     };
   }
 
-  const env = augmentedProcessEnv('codex', args.envPolicy, args.catalogTarget?.searchPath);
+  const cliRuntime = runtime === 'workbuddy' ? 'workbuddy' : 'codex';
+  const env = augmentedProcessEnv(cliRuntime, args.envPolicy, args.catalogTarget?.searchPath);
   return {
     source: 'system-cli',
-    commandPath: args.catalogTarget?.executable ?? resolveCommand('codex', env),
+    commandPath: args.catalogTarget?.executable ?? resolveCommand(cliRuntime, env),
     env,
   };
 }

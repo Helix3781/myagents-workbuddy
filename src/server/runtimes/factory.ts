@@ -17,7 +17,7 @@ export async function createExternalRuntime(type: RuntimeType): Promise<AgentRun
     case 'antigravity': return new (await import('./antigravity')).AntigravityRuntime();
     case 'codex': return new (await import('./codex')).CodexRuntime();
     // workbuddy speaks the Codex app-server protocol; reuse the Codex adapter.
-    case 'workbuddy': return new (await import('./codex')).CodexRuntime();
+    case 'workbuddy': return new (await import('./codex')).CodexRuntime('workbuddy');
     default: throw new Error('builtin runtime uses the SessionEngine SDK adapter');
   }
 }
