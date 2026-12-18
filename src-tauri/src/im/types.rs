@@ -1489,7 +1489,7 @@ fn runtime_from_preference(
         ("integrated", "claude-agent-sdk") => Ok(("builtin".to_string(), None)),
         ("integrated", "dsh") => Ok(("dsh".to_string(), Some("integrated".to_string()))),
         ("managed-provider", "managed-codex") => Ok(("codex".to_string(), Some("managed-provider".to_string()))),
-        ("external", runtime @ ("claude-code" | "codex" | "antigravity")) => {
+        ("external", runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy")) => {
             Ok((runtime.to_string(), Some("system-cli".to_string())))
         }
         (family, id) => Err(format!("unsupported runtimePreference {family}/{id}")),
@@ -1595,6 +1595,7 @@ pub(crate) fn max_permission_for_runtime(runtime: Option<&str>) -> &'static str 
         Some("claude-code") => "bypassPermissions",
         Some("antigravity") => "dangerously-skip-permissions",
         Some("codex") => "no-restrictions",
+        Some("workbuddy") => "no-restrictions",
         _ => "fullAgency",
     }
 }

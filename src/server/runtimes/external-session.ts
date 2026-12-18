@@ -3992,7 +3992,7 @@ function persistExternalPartialAssistantProjection(
     toolCount: 0,
     contextUsage: null,
     runtimeTurnAnchor:
-      getCurrentRuntimeType() === 'codex' || getCurrentRuntimeType() === 'dsh'
+      getCurrentRuntimeType() === 'codex' || getCurrentRuntimeType() === 'workbuddy' || getCurrentRuntimeType() === 'dsh'
         ? (getExternalRuntimeTurnAnchor() ?? undefined)
         : undefined,
     completionState: 'partial',
@@ -5056,7 +5056,7 @@ async function _doStartExternalSession(options: {
   //   - Codex: only .claude/rules/*.md (CLAUDE.md is loaded natively via -c flag)
   //   - Claude Code: no injection needed (reads CLAUDE.md natively)
   const workspaceInstructions =
-    runtimeType === 'codex'
+    runtimeType === 'codex' || runtimeType === 'workbuddy'
       ? resolveCodexWorkspaceInstructions(options.workspacePath)
       : runtimeType === 'antigravity' ? resolveAntigravityWorkspaceInstructions(options.workspacePath) : '';
   if (workspaceInstructions) {
@@ -10659,7 +10659,7 @@ async function persistTurnResult(
       contextUsage: turnContextUsage,
       lastActiveAt: terminalActivityAt,
       runtimeTurnAnchor:
-        getCurrentRuntimeType() === 'codex' || getCurrentRuntimeType() === 'dsh'
+        getCurrentRuntimeType() === 'codex' || getCurrentRuntimeType() === 'workbuddy' || getCurrentRuntimeType() === 'dsh'
           ? (runtimeTurnAnchor ?? undefined)
           : undefined,
       terminalStatus: turnSucceededAtTerminal ? 'complete' : 'error',
@@ -11468,6 +11468,7 @@ function applyUnifiedEvent(event: UnifiedEvent): void {
       getExternalProductContent()?.adoptRuntimeTurn(event.runtimeTurnId, event.clientUserMessageId);
       if (
         getCurrentRuntimeType() === 'codex' ||
+        getCurrentRuntimeType() === 'workbuddy' ||
         getCurrentRuntimeType() === 'dsh' ||
         getCurrentRuntimeType() === 'antigravity'
       ) {

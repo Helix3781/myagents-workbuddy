@@ -213,7 +213,7 @@ fn runtime_identity_from_legacy_agent(
         {
             Ok(RuntimeIdentity::new(Some("codex"), Some("managed-provider")))
         }
-        runtime @ ("claude-code" | "codex" | "antigravity") => {
+        runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy") => {
             Ok(RuntimeIdentity::new(Some(runtime), Some("system-cli")))
         }
         "dsh" if runtime_source.is_none() || runtime_source == Some("integrated") => {
@@ -545,7 +545,7 @@ fn runtime_identity_from_legacy_session(
             Some("codex"),
             Some("managed-provider"),
         )),
-        (runtime @ ("claude-code" | "codex" | "antigravity"), None | Some("system-cli")) => {
+        (runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy"), None | Some("system-cli")) => {
             Ok(RuntimeIdentity::new(Some(runtime), Some("system-cli")))
         }
         ("dsh", None | Some("integrated")) => {
@@ -554,7 +554,7 @@ fn runtime_identity_from_legacy_session(
         ("builtin", Some(source)) => Err(format!(
             "legacy builtin Session cannot use runtimeSource {source}"
         )),
-        (runtime @ ("claude-code" | "codex" | "antigravity"), Some(source)) => Err(format!(
+        (runtime @ ("claude-code" | "codex" | "antigravity" | "workbuddy"), Some(source)) => Err(format!(
             "legacy {runtime} Session cannot use runtimeSource {source}"
         )),
         ("dsh", Some(source)) => Err(format!(

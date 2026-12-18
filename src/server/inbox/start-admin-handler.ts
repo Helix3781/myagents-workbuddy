@@ -175,6 +175,7 @@ export function resolveTargetAgentDefaults(
   const usesExternalCli =
     runtime === 'claude-code'
     || runtime === 'antigravity'
+    || runtime === 'workbuddy'
     || (runtime === 'codex' && !usesManagedCodex);
   const rawAgentPermission =
     typeof agent.permissionMode === 'string' && agent.permissionMode.trim()
@@ -285,7 +286,7 @@ async function validateExternalModelForStart(
     if (strict && runtime === 'antigravity' && !models.length) {
       return invalidOverrideError('WORKER_RUNTIME_NOT_READY', 'Sign in to Antigravity and verify its model catalog.');
     }
-    if (effort && (runtime === 'codex' || runtime === 'antigravity')
+    if (effort && (runtime === 'codex' || runtime === 'antigravity' || runtime === 'workbuddy')
       && !selected?.supportedReasoningEfforts?.some(option => option.reasoningEffort === effort)) {
       return invalidOverrideError('INVALID_REASONING_EFFORT', `Reasoning effort '${effort}' could not be verified for the selected model in '${runtime}'. Select a specific model with that effort or use the default effort.`);
     }
@@ -485,6 +486,7 @@ export async function handleAdminSessionStart(
     const isExternalCliRequested =
       requestedRuntime === 'claude-code'
       || requestedRuntime === 'antigravity'
+      || requestedRuntime === 'workbuddy'
       || (requestedRuntime === 'codex' && !usesManagedCodex);
 
     if (!worker && rawOverrides.providerId !== undefined) {
@@ -717,7 +719,7 @@ export async function handleAdminSessionStart(
           effectiveModel,
           effectiveProviderBaseUrl,
         );
-        const openEndedRuntime = requestedRuntime === 'codex' || requestedRuntime === 'antigravity';
+        const openEndedRuntime = requestedRuntime === 'codex' || requestedRuntime === 'antigravity' || requestedRuntime === 'workbuddy';
         const validChoice =
           normalized !== undefined
           && (openEndedRuntime

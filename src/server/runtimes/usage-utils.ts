@@ -164,7 +164,7 @@ export function restoreRuntimeUsageTotals(
   // Backward compatibility:
   // historical Codex sessions persisted thread-level running totals per turn.
   // For those sessions, the most recent assistant usage is the best available baseline.
-  if (runtimeType === 'codex') {
+  if (runtimeType === 'codex' || runtimeType === 'workbuddy') {
     return assistantUsages[assistantUsages.length - 1] ?? null;
   }
 

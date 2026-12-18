@@ -67,6 +67,7 @@ export function filterRuntimeConfigPatchForSnapshot(params: {
 export function getDefaultExternalConfigCapabilities(runtimeType: RuntimeType): RuntimeConfigCapabilities {
   switch (runtimeType) {
     case 'codex':
+    case 'workbuddy':
       return { model: 'next_turn_state', permissionMode: 'next_turn_state', reasoningEffort: 'next_turn_state' };
     case 'claude-code':
       return { model: 'next_turn_state', permissionMode: 'next_turn_state', reasoningEffort: 'next_turn_state' };

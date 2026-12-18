@@ -2752,6 +2752,7 @@ function resolveAgentConfigPatchIntent(
   const currentIsExternalCli =
     currentRuntimeBeforeProvider === 'claude-code' ||
     currentRuntimeBeforeProvider === 'antigravity' ||
+    currentRuntimeBeforeProvider === 'workbuddy' ||
     (currentRuntimeBeforeProvider === 'codex' && !wasManagedCodex);
 
   // 5. ProviderId
@@ -2850,6 +2851,7 @@ function resolveAgentConfigPatchIntent(
   const finalIsExternalCli =
     finalRuntime === 'claude-code' ||
     finalRuntime === 'antigravity' ||
+    finalRuntime === 'workbuddy' ||
     (finalRuntime === 'codex' && !finalUsesManagedCodex);
 
   // 6. Model
@@ -3034,7 +3036,7 @@ function resolveAgentConfigPatchIntent(
         effectiveModel,
         typeof providerConfig?.baseUrl === 'string' ? providerConfig.baseUrl : undefined,
       );
-      const openEnded = finalRuntime === 'codex' || finalRuntime === 'antigravity';
+      const openEnded = finalRuntime === 'codex' || finalRuntime === 'antigravity' || finalRuntime === 'workbuddy';
       const ok =
         normalized !== undefined &&
         (openEnded ? true : choices !== null && choices.includes(normalized));
@@ -8872,7 +8874,7 @@ export async function handleRuntimeDescribe(
   if (detection.installed) {
     try {
       models = (await queryRuntimeModels(runtimeArg, {
-        runtimeSource: runtimeArg === 'codex' ? 'system-cli' : undefined,
+        runtimeSource: runtimeArg === 'codex' || runtimeArg === 'workbuddy' ? 'system-cli' : undefined,
         signal,
         throwOnError: true,
       })) as RuntimeModelInfo[];
@@ -9101,7 +9103,7 @@ export async function handleAgentShow(payload: {
   // System CLIs own their execution settings in runtimeConfig. Integrated
   // Provider selections stay dormant while one of these CLIs is selected.
   const usesExternalCliConfiguration =
-    runtime === 'claude-code' || runtime === 'antigravity' ||
+    runtime === 'claude-code' || runtime === 'antigravity' || runtime === 'workbuddy' ||
     (runtime === 'codex' && !usesManagedCodex);
   const effectiveModel = usesManagedCodex
     ? managedCodexAgentModel(runtimeFacts)
@@ -9422,7 +9424,7 @@ async function validateTaskOverrides(
   if (
     hasProviderOverride &&
     typeof payload.runtime === 'string' &&
-    ['claude-code', 'codex', 'antigravity'].includes(payload.runtime)
+    ['claude-code', 'codex', 'antigravity', 'workbuddy'].includes(payload.runtime)
   ) {
     return {
       success: false,

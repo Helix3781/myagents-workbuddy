@@ -4700,7 +4700,7 @@ fn validate_task_provider_routing(
         );
     }
     if let Some(rt) = runtime.as_deref() {
-        let is_external = matches!(rt, "claude-code" | "codex" | "antigravity");
+        let is_external = matches!(rt, "claude-code" | "codex" | "antigravity" | "workbuddy");
         if is_external && provider_id.is_some() {
             return Err(format!(
                 "外部 runtime '{}' 自管 provider — 不允许同时指定 providerId（请在该 runtime 自身的设置中切换 provider）",

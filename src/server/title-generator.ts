@@ -360,7 +360,8 @@ async function generateTitleInner(
 function titlePermissionMode(runtimeType: RuntimeType): string {
   switch (runtimeType) {
     case 'claude-code': return 'fullAgency';  // tools stripped via disallowedTools
-    case 'codex': return 'suggest';           // → approval=untrusted + sandbox=read-only
+    case 'codex':
+    case 'workbuddy': return 'suggest';           // → approval=untrusted + sandbox=read-only
     default: return 'auto';
   }
 }
@@ -383,7 +384,7 @@ export function buildExternalTitleSessionOptions(input: {
   return {
     sessionId: input.sessionId,
     workspacePath: input.workspacePath,
-    ...(input.runtimeType === 'codex' ? {} : { initialTurn: {
+    ...(input.runtimeType === 'codex' || input.runtimeType === 'workbuddy' ? {} : { initialTurn: {
       message: input.userPrompt,
       clientUserMessageId: input.clientUserMessageId,
     } }),
@@ -399,7 +400,7 @@ export function buildExternalTitleSessionOptions(input: {
     scenario: { type: 'desktop' },
     // Runtime Source is part of Codex identity. Without this, startSession()
     // defaults to system-cli even when the owning Session is Managed Codex.
-    ...(input.runtimeType === 'codex' ? {
+    ...(input.runtimeType === 'codex' || input.runtimeType === 'workbuddy' ? {
       runtimeSource: input.runtimeSource,
       // Managed Codex has an isolated CODEX_HOME; an explicit empty set means
       // this utility process receives no workspace MCP injection. system-cli
@@ -433,7 +434,7 @@ export async function generateTitleExternal(
   runtimeSource?: RuntimeSource,
 ): Promise<string | null> {
   // Only these adapters support the isolated text-only title turn.
-  if (runtimeType !== 'claude-code' && runtimeType !== 'codex') return null;
+  if (runtimeType !== 'claude-code' && runtimeType !== 'codex' && runtimeType !== 'workbuddy') return null;
   const startTime = Date.now();
   // Plain UUID — Claude Code CLI rejects `--session-id <non-uuid>` with
   // "Invalid session ID. Must be a valid UUID." A `title-` prefix would tank
@@ -513,7 +514,7 @@ export async function generateTitleExternal(
     // Late handle after timeout already fired — kill immediately, nobody else will.
     if (resolved) {
       runtime.stopSession(h).catch(() => { /* ignore */ });
-    } else if (runtimeType === 'codex') {
+    } else if (runtimeType === 'codex' || runtimeType === 'workbuddy') {
       // Hold the process before waiting for native input acknowledgement so
       // the title's own deadline can stop it even when admission is slow.
       void runtime.sendMessage(h, userPrompt, undefined, {

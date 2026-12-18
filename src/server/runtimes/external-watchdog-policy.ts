@@ -40,7 +40,7 @@ export function externalRuntimeWatchdogTimeoutMs(
     ? EXTERNAL_WATCHDOG_ASYNC_WORK_TIMEOUT_MS
     : EXTERNAL_WATCHDOG_DEFAULT_TIMEOUT_MS;
 
-  if (runtimeType !== 'codex') return baseTimeoutMs;
+  if (runtimeType !== 'codex' && runtimeType !== 'workbuddy') return baseTimeoutMs;
 
   const tokens = observedContextTokens(usage);
   if (tokens < CODEX_LONG_CONTEXT_THRESHOLD_TOKENS) {
