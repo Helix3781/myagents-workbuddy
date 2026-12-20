@@ -1,10 +1,11 @@
+import { codexServiceTiers, isCodexTierId } from '../../shared/codexSpeed';
 import type { RuntimeModelInfo } from '../../shared/types/runtime';
 import { normalizeReasoningEffort, reasoningEffortAfterModelChange } from '../../shared/reasoningEffort';
 
 type ModelRpc = { call(method: string, params: Record<string, unknown>, timeoutMs?: number): Promise<unknown> };
 
 /** Read the native catalog, including pagination. Never maintain effort enums here. */
-export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal): Promise<RuntimeModelInfo[]> {
+export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal, supportsTurnTier = false): Promise<RuntimeModelInfo[]> {
   const models: RuntimeModelInfo[] = [];
   const cursors = new Set<string>();
   let cursor: string | undefined;
@@ -18,6 +19,8 @@ export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal): Prom
         defaultReasoningEffort?: string;
         /** Credit multiplier surfaced by codex-family catalogs (e.g. workbuddy). */
         rate?: number;
+        serviceTiers?: unknown;
+        defaultServiceTier?: unknown;
       }>;
       nextCursor?: string | null;
     };
@@ -31,6 +34,10 @@ export async function readCodexModels(rpc: ModelRpc, signal?: AbortSignal): Prom
         supportedReasoningEfforts: model.supportedReasoningEfforts,
         defaultReasoningEffort: model.defaultReasoningEffort,
         ...(typeof model.rate === 'number' && Number.isFinite(model.rate) ? { creditRate: model.rate } : {}),
+        ...(supportsTurnTier && Array.isArray(model.serviceTiers) ? {
+          serviceTiers: codexServiceTiers(model.serviceTiers),
+          defaultServiceTier: isCodexTierId(model.defaultServiceTier) ? model.defaultServiceTier : null,
+        } : {}),
       });
     }
     cursor = result.nextCursor || undefined;
