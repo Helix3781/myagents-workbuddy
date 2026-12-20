@@ -84,7 +84,6 @@ jobs:
           Step 'Bundled Node.js runtime' { & powershell -ExecutionPolicy Bypass -File scripts\download_nodejs.ps1 }
           Step 'Claude SDK native binary' { & powershell -ExecutionPolicy Bypass -File scripts\ensure_claude_sdk_package.ps1 -Arch x64 -Stage }
           Step 'DSH runtime' { node scripts\integrated-runtimes\prepare-dsh-runtime.mjs --source release --target win32-x64 }
-          Step 'CLIProxy component' { node scripts\prepare-cliproxy.mjs win32-x64 }
           Step 'Web + server + CLI assets' { npm run build:assets }
           Step 'tsx runtime' { npm run build:tsx-runtime -- win32 x64 }
           Step 'sharp runtime' { npm run build:sharp-runtime -- win32 x64 }
